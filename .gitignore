@@ -64,3 +64,8 @@ services/api/parcels/*
 services/api/src/api/planner/data/static_grid.npy
 
 .superpowers/
+
+# Local only, not for the public repo
+/video/
+/Claude outputs/
+/docs/self-hosting-migration.md

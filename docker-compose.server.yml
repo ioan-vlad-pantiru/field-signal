@@ -1,0 +1,49 @@
+# Production on the home server, deployed by Coolify (Docker Compose build pack) on every push to main.
+# Domains are set in Coolify: web → https://fieldsignal.land, https://www.fieldsignal.land (port 3000),
+# api → https://api.fieldsignal.land (port 8000). Traffic arrives through the Cloudflare Tunnel.
+# Secrets (DATABASE_URL, LLM_API_KEY, WHATSAPP_*) are Coolify environment variables, never in this file.
+# The accounts database is a separate Coolify Postgres resource with scheduled backups; the app reaches it
+# by container name, so "Connect to predefined network" is on for this resource.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Baked into the client bundle at build time.
+        NEXT_PUBLIC_API_URL: https://api.fieldsignal.land
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1G
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      CORS_ORIGINS: '["https://fieldsignal.land","https://www.fieldsignal.land"]'
+      FIELDSIGNAL_RESULTS_BASE_URL: https://fieldsignal.land
+      WHATSAPP_PHONE_NUMBER_ID: "1452433821285066"
+      DATABASE_URL: ${DATABASE_URL}
+      LLM_API_KEY: ${LLM_API_KEY}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    # One replica: farm-plan jobs live in this process's memory (api/planner/jobs.py).
+    # The planner sizes its worker pool from this CPU limit (api/planner/cpus.py).
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 4G
