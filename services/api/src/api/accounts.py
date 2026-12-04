@@ -1,6 +1,6 @@
 """Farmer accounts: email + password sign-in and the fields each farmer keeps.
 
-Storage is Postgres when `DATABASE_URL` is set (production: Azure Database for PostgreSQL), else a
+Storage is Postgres when `DATABASE_URL` is set (production: a Coolify-managed Postgres), else a
 local SQLite file at `DATABASE_PATH` (development and tests). The SQL is written once, with `?`
 placeholders, and runs on both.
 

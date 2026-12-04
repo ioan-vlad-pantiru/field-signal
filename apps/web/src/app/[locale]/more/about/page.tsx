@@ -43,7 +43,7 @@ const TOOLS = {
   web: "TypeScript, Next.js, React, Tailwind CSS, MapLibre GL, three.js",
   api: "Python, FastAPI, OR-Tools, PostgreSQL",
   models: "PyTorch, XGBoost, NumPy, Polars, Google Earth Engine",
-  hosting: "Azure Container Apps, GitHub Actions",
+  hosting: "Coolify, Cloudflare, GitHub Actions",
 } as const;
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
