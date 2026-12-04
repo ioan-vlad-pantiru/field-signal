@@ -119,7 +119,7 @@ model/           training and evaluation code, checkpoints, metrics, yield model
 data/            farm_data package and scripts: weather tables, soil grid, parcels, pilot features
 contracts/       JSON Schemas generated from the API's pydantic models
 docs/            challenge brief, decision log, design and optimizer notes
-scripts/         Azure deploy script, contract type generator
+scripts/         Contract type generator
 ```
 
 `ml/` is an unused workspace stub; the models live in `model/`.
@@ -172,11 +172,9 @@ Interactive docs are at https://api.fieldsignal.land/docs.
 
 ## Deploy
 
-Both apps run on Azure Container Apps in resource group `rg-field-signal`. The web app scales between 1 and 4 replicas; the API runs one replica with 2 vCPU and 4 GiB. Accounts are stored in Azure Database for PostgreSQL.
+Production runs on a self-hosted server with [Coolify](https://coolify.io), reached through a Cloudflare Tunnel. Coolify builds both images from `docker-compose.server.yml` on every push to `main`; the API image downloads the parcel file and the soil grid from the GitHub releases and checks them against their digests. The API runs one replica with 4 CPUs and 4 GB (farm-plan jobs live in its memory). Accounts are stored in a Postgres database managed by Coolify, backed up daily.
 
-Every push to `main` that passes CI deploys automatically (`.github/workflows/deploy.yml`): the workflow downloads the parcel file and the soil grid from the releases, builds both images, rolls them out and smoke-tests the site. Day-to-day work goes to `dev` and reaches `main` through a PR. To deploy by hand, after `az login`, run `scripts/deploy-azure.sh` (pass `api` or `web` to deploy only one).
-
-DNS for fieldsignal.land is on Cloudflare (DNS only); both domains are custom domains on the Container Apps with Azure-managed certificates. The web image bakes in the API URL (`https://api.fieldsignal.land`) at build time.
+Day-to-day work goes to `dev` and reaches `main` through a PR. Secrets (`DATABASE_URL`, `LLM_API_KEY`, `WHATSAPP_*`) are Coolify environment variables. The web image bakes in the API URL (`https://api.fieldsignal.land`) at build time.
 
 ## Team
 
